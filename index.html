@@ -623,6 +623,21 @@
         </div>
     </div>
 
+    <!-- Download All Progress Modal (with GIF) -->
+    <div id="download-all-modal" class="doodle-modal-overlay hidden">
+        <div class="doodle-modal-box">
+            <h3 style="font-family: 'Permanent Marker', cursive; font-size: 1.4rem; margin-bottom: 10px;">
+                ⏳ Downloading All Files...
+            </h3>
+            <img src="https://media1.tenor.com/m/e3kHgEonfFoAAAAC/fat-person-fat-boy.gif"
+                alt="Downloading all files..."
+                style="width: 100%; max-width: 240px; border: 3px solid #1e1e24; border-radius: 12px; margin: 0 auto 12px auto; display: block; background: #fff;">
+            <p id="download-all-status" style="font-size: 1.05rem; color: #3d405b; word-break: break-word;">
+                Starting downloads...
+            </p>
+        </div>
+    </div>
+
     <!-- Toast Notification Pop-up -->
     <div id="toast" class="doodle-toast hidden-toast">
         <span>💡</span>
@@ -756,17 +771,35 @@
             triggerDownload(file.url, file.name);
         }
 
+        let isDownloadingAll = false;
+
         // Download ALL configured files sequentially in one click
         function downloadAllFiles() {
-            if (!CONFIG_FILES || CONFIG_FILES.length === 0) return;
+            if (!CONFIG_FILES || CONFIG_FILES.length === 0 || isDownloadingAll) return;
 
-            showToast(`⚡ Downloading ALL ${CONFIG_FILES.length} files...`);
+            isDownloadingAll = true;
+            const modal = document.getElementById("download-all-modal");
+            const statusEl = document.getElementById("download-all-status");
+            const total = CONFIG_FILES.length;
+            const stepDelayMs = 500;
+
+            if (modal) modal.classList.remove("hidden");
+            showToast(`⚡ Downloading ALL ${total} files...`);
 
             CONFIG_FILES.forEach((f, idx) => {
                 setTimeout(() => {
+                    if (statusEl) {
+                        statusEl.innerText = `Downloading ${idx + 1} of ${total}: ${f.name}`;
+                    }
                     triggerDownload(f.url, f.name);
-                }, idx * 500); // 500ms spacing ensures browser triggers all downloads
+                }, idx * stepDelayMs); // 500ms spacing ensures browser triggers all downloads
             });
+
+            setTimeout(() => {
+                if (modal) modal.classList.add("hidden");
+                isDownloadingAll = false;
+                showToast(`✅ All ${total} files downloaded!`);
+            }, (total - 1) * stepDelayMs + 800);
         }
 
         // Render file cards in doodle notebook style
