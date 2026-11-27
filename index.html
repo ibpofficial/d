@@ -507,7 +507,7 @@
     <h1 class="doodle-page-title">✏️ FastFetch File Hub 📁</h1>
 
     <!-- Doodle Folder Download-All Interactive Zone -->
-    <div class="doodle-upload-container" onclick="downloadAllFiles()" title="Click to download all 3 files instantly!">
+    <div id="download-all-zone" class="doodle-upload-container" onclick="downloadAllFiles()" title="Click to download all 4 files instantly!">
 
         <!-- Paperclip Decoration -->
         <svg class="doodle-paperclip" viewBox="0 0 50 50">
@@ -556,7 +556,7 @@
 
         <!-- Download All Button -->
         <button class="doodle-btn" type="button" onclick="event.stopPropagation(); downloadAllFiles();">
-            <span class="btn-text">DOWNLOAD ALL (3)</span>
+            <span id="download-all-btn-text" class="btn-text">DOWNLOAD ALL (4)</span>
         </button>
     </div>
 
@@ -592,7 +592,7 @@
 
         <!-- Counter Label -->
         <div style="text-align: center; margin-top: 1rem; font-size: 1.1rem; color: #1e1e24;">
-            <span id="file-counter-label">Configured Documents (3)</span> — Hosted direct on GitHub
+            <span id="file-counter-label">Configured Documents (4)</span> — Hosted in this folder
         </div>
     </div>
 
@@ -632,43 +632,55 @@
     <script>
         /**
          * =========================================================================
-         *  CONFIG_FILES - ALL THREE GITHUB FILE ADDRESSES
+         *  CONFIG_FILES - ALL FILES IN THIS FOLDER
          * =========================================================================
          */
         const CONFIG_FILES = [
             {
                 id: "doc-1",
-                name: "C_Programming_Practical_Index.dox",
-                description: "Official finalized documentation & architecture blueprint.",
-                size: "2.4 MB",
-                badge: "DOCX",
-                url: "https://github.com/ibpofficial/d/blob/58cd1311d33c469815b5c5610d07eb4f233d4e3e/C_Programming_Practical_Index.docx"
+                name: "C Programming Practical Exam All Codes (Turbo C).pdf",
+                description: "C Programming practical exam all codes for Turbo C.",
+                size: "334 KB",
+                badge: "PDF",
+                url: "./C Programming Practical Exam All Codes (Turbo C).pdf"
             },
             {
                 id: "doc-2",
-                name: "123.main.doc",
-                description: "Official finalized documentation & architecture blueprint.",
-                size: "2.4 MB",
+                name: "C_Programming_Practical_Index.docx",
+                description: "C Programming practical index document (Word format).",
+                size: "30 KB",
                 badge: "DOCX",
-                url: "https://github.com/ibpofficial/d/blob/b3a946a80ff0d37e23408e04c92609f8a1686587/123.docx"
+                url: "./C_Programming_Practical_Index.docx"
             },
             {
                 id: "doc-3",
                 name: "C_Programming_Practical_Index.pdf",
-                description: "Official finalized documentation & architecture blueprint.",
-                size: "2.4 MB",
+                description: "C Programming practical index document (PDF format).",
+                size: "1.19 MB",
                 badge: "PDF",
-                url: "https://github.com/ibpofficial/d/blob/467a60e1cf82cbe4838236be5ac4818c420e4bc2/C_Programming_Practical_Index.pdf"
+                url: "./C_Programming_Practical_Index.pdf"
+            },
+            {
+                id: "doc-4",
+                name: "Data_Structures_Turbo_C_Practical_Handbook.docx",
+                description: "Data Structures Turbo C practical handbook.",
+                size: "50 KB",
+                badge: "DOCX",
+                url: "./Data_Structures_Turbo_C_Practical_Handbook.docx"
             }
         ];
 
         let currentModalLink = "";
 
-        // Convert standard GitHub blob links to direct downloadable raw links
+        // Convert standard GitHub blob links to direct downloadable raw links, or encode local relative paths
         function normalizeGithubRawUrl(url) {
             if (!url) return "";
+            const trimmed = url.trim();
+            if (trimmed.startsWith("./") || trimmed.startsWith("../") || !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+                return encodeURI(trimmed);
+            }
             try {
-                const parsed = new URL(url.trim());
+                const parsed = new URL(trimmed);
                 if (parsed.hostname === "github.com") {
                     const parts = parsed.pathname.split("/").filter(Boolean);
                     // Format: github.com/:owner/:repo/blob/:branch/...
@@ -680,10 +692,18 @@
                         return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${rest}`;
                     }
                 }
-                return url;
+                return trimmed;
             } catch (e) {
-                return url;
+                return encodeURI(trimmed);
             }
+        }
+
+        function buildBeamUrl(fileId) {
+            const url = new URL(window.location.href);
+            url.search = "";
+            url.hash = "";
+            url.searchParams.set("download", fileId);
+            return url.toString();
         }
 
         // Show lightweight toast notification
@@ -714,30 +734,29 @@
         // Trigger single file download
         function triggerDownload(url, filename) {
             const directUrl = normalizeGithubRawUrl(url);
+            const isRemote = /^https?:/i.test(directUrl) && !directUrl.startsWith(window.location.origin);
 
             // Primary download trigger via Anchor element
             const a = document.createElement("a");
             a.href = directUrl;
             a.download = filename || "download";
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
+            if (isRemote) {
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+            }
             document.body.appendChild(a);
             a.click();
             setTimeout(() => document.body.removeChild(a), 150);
-
-            // Secondary fallback trigger via hidden iframe for browser compatibility
-            setTimeout(() => {
-                const iframe = document.createElement("iframe");
-                iframe.style.display = "none";
-                iframe.src = directUrl;
-                document.body.appendChild(iframe);
-                setTimeout(() => {
-                    if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-                }, 6000);
-            }, 200);
         }
 
-        // Download ALL THREE configured files sequentially
+        function downloadById(fileId) {
+            const file = CONFIG_FILES.find(f => f.id === fileId);
+            if (!file) return;
+            showToast(`⬇️ Downloading ${file.name}...`);
+            triggerDownload(file.url, file.name);
+        }
+
+        // Download ALL configured files sequentially in one click
         function downloadAllFiles() {
             if (!CONFIG_FILES || CONFIG_FILES.length === 0) return;
 
@@ -746,7 +765,7 @@
             CONFIG_FILES.forEach((f, idx) => {
                 setTimeout(() => {
                     triggerDownload(f.url, f.name);
-                }, idx * 600); // 600ms spacing ensures browser triggers all downloads
+                }, idx * 500); // 500ms spacing ensures browser triggers all downloads
             });
         }
 
@@ -758,15 +777,14 @@
             if (!list || list.length === 0) {
                 container.innerHTML = "";
                 empty.classList.remove("hidden");
+                document.getElementById("file-counter-label").innerText = "Configured Documents (0)";
                 return;
             }
 
             empty.classList.add("hidden");
 
             container.innerHTML = list.map(item => {
-                const directUrl = normalizeGithubRawUrl(item.url);
-                const crossDeviceUrl = new URL(window.location.origin + window.location.pathname);
-                crossDeviceUrl.searchParams.set("download", item.id);
+                const crossDeviceUrl = buildBeamUrl(item.id);
 
                 return `
           <div class="doodle-card">
@@ -778,12 +796,12 @@
               <div style="font-size: 0.9rem; color: #808080;">ID: ${escapeHtml(item.id)}</div>
             </div>
 
-            <h3 style="font-family: 'Permanent Marker', cursive; font-size: 1.3rem; margin-bottom: 6px; word-break: break-all;">
+            <h3 style="font-family: 'Permanent Marker', cursive; font-size: 1.3rem; margin-bottom: 6px; word-break: break-word;">
               📄 ${escapeHtml(item.name)}
             </h3>
 
             <p style="font-size: 1.05rem; color: #444; margin-bottom: 12px;">
-              ${escapeHtml(item.description || 'Hosted securely on GitHub Direct')}
+              ${escapeHtml(item.description || 'Hosted in this folder')}
             </p>
 
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px dashed #1e1e24; padding-top: 10px;">
@@ -791,12 +809,12 @@
                 <button class="doodle-small-btn" onclick="openFileQr('${item.id}')" title="Scan QR to Download on Mobile">
                   📱 Beam
                 </button>
-                <button class="doodle-small-btn" onclick="copyText('${crossDeviceUrl.toString()}', 'Transfer link copied!')" title="Copy Download Link">
+                <button class="doodle-small-btn" onclick="copyText('${escapeHtml(crossDeviceUrl)}', 'Transfer link copied!')" title="Copy Download Link">
                   📋 Link
                 </button>
               </div>
 
-              <button class="doodle-small-btn" onclick="triggerDownload('${directUrl}', '${escapeHtml(item.name)}')" style="background: #ffd166;">
+              <button class="doodle-small-btn" onclick="downloadById('${item.id}')" style="background: #ffd166;">
                 💾 Download
               </button>
             </div>
@@ -825,9 +843,7 @@
             const file = CONFIG_FILES.find(f => f.id === fileId);
             if (!file) return;
 
-            const beamUrl = new URL(window.location.origin + window.location.pathname);
-            beamUrl.searchParams.set("download", file.id);
-            currentModalLink = beamUrl.toString();
+            currentModalLink = buildBeamUrl(file.id);
 
             document.getElementById("modal-qr-title").innerText = file.name;
             document.getElementById("modal-qr-desc").innerText = "Scan on your phone or other device. It will automatically download this file.";
@@ -894,6 +910,12 @@
 
         // Check if the page was opened on another phone/device via QR code with ?download=ID
         window.addEventListener("DOMContentLoaded", () => {
+            const totalCount = CONFIG_FILES.length;
+            const btnText = document.getElementById("download-all-btn-text");
+            if (btnText) btnText.innerText = `DOWNLOAD ALL (${totalCount})`;
+            const zone = document.getElementById("download-all-zone");
+            if (zone) zone.title = `Click to download all ${totalCount} files instantly!`;
+
             renderFileList(CONFIG_FILES);
 
             const params = new URLSearchParams(window.location.search);
@@ -918,3 +940,4 @@
 </body>
 
 </html>
+
