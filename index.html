@@ -508,6 +508,7 @@
 
     <!-- Doodle Folder Download-All Interactive Zone -->
     <div id="download-all-zone" class="doodle-upload-container" onclick="downloadAllFiles()" title="Click to download all 4 files instantly!">
+    <div id="download-all-zone" class="doodle-upload-container" onclick="downloadAllFiles()" title="Click to download all 1 file instantly!">
 
         <!-- Paperclip Decoration -->
         <svg class="doodle-paperclip" viewBox="0 0 50 50">
@@ -557,6 +558,7 @@
         <!-- Download All Button -->
         <button class="doodle-btn" type="button" onclick="event.stopPropagation(); downloadAllFiles();">
             <span id="download-all-btn-text" class="btn-text">DOWNLOAD ALL (4)</span>
+            <span id="download-all-btn-text" class="btn-text">DOWNLOAD ALL (1)</span>
         </button>
     </div>
 
@@ -593,6 +595,7 @@
         <!-- Counter Label -->
         <div style="text-align: center; margin-top: 1rem; font-size: 1.1rem; color: #1e1e24;">
             <span id="file-counter-label">Configured Documents (4)</span> — Hosted in this folder
+            <span id="file-counter-label">Configured Documents (1)</span> — Hosted in this folder
         </div>
     </div>
 
@@ -656,6 +659,9 @@
                 name: "C Programming Practical Exam All Codes (Turbo C).pdf",
                 description: "C Programming practical exam all codes for Turbo C.",
                 size: "334 KB",
+                name: "DSA_Lab_Practical_Complete_Question_Bank.pdf",
+                description: "DSA Lab Practical Exam C Programming Revision Guide — Complete Question Bank + Solved C Programs (Array, Stack, Polynomial, Infix to Postfix, Linked List, Circular Queue, BST).",
+                size: "361 KB",
                 badge: "PDF",
                 url: "./C Programming Practical Exam All Codes (Turbo C).pdf"
             },
@@ -682,6 +688,7 @@
                 size: "50 KB",
                 badge: "DOCX",
                 url: "./Data_Structures_Turbo_C_Practical_Handbook.docx"
+                url: "./DSA_Lab_Practical_Complete_Question_Bank.pdf"
             }
         ];
 
@@ -973,4 +980,5 @@
 </body>
 
 </html>
+
 
