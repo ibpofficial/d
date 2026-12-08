@@ -4,16 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FastFetch Doodle Hub — Download All Files</title>
-    <!-- Fast, lightweight client-side QR generator -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Patrick+Hand&display=swap"
-        rel="stylesheet">
+    <title>FastFetch File Hub — Instant Download</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 
     <style>
-        /* --- From Uiverse.io by mamyapro123 & Coordinated Doodle Palette --- */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -21,680 +15,377 @@
         }
 
         body {
-            background-color: #f4f1de;
-            background-image:
-                radial-gradient(#e07a5f 0.75px, transparent 0.75px),
-                radial-gradient(#3d405b 0.75px, #f4f1de 0.75px);
-            background-size: 30px 30px;
-            background-position: 0 0, 15px 15px;
+            background-color: #f6f7f9;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
             padding: 2rem 1rem;
-            font-family: "Patrick Hand", cursive, sans-serif;
-            color: #1e1e24;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #18181b;
+            line-height: 1.5;
         }
 
-        .doodle-page-title {
-            font-family: "Permanent Marker", cursive, sans-serif;
-            font-size: 2.2rem;
-            color: #1e1e24;
+        .container {
+            width: 100%;
+            max-width: 680px;
+        }
+
+        .header {
             text-align: center;
-            margin-bottom: 1.5rem;
-            text-shadow: 3px 3px 0 #ffd166;
-            letter-spacing: 1px;
+            margin-bottom: 1.75rem;
         }
 
-        .doodle-upload-container {
-            --ink-color: #1e1e24;
-            --zone-bg: #fffdf9;
-            --paper-line: #bde0fe;
+        .page-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #18181b;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.35rem;
+        }
 
-            --folder-back: #fca311;
-            /* Rich Amber */
-            --folder-front: #ffd166;
-            /* Warm Sunflower Yellow */
+        .page-subtitle {
+            font-size: 0.95rem;
+            color: #52525b;
+        }
 
-            /* The Best Button Colors */
-            --btn-default: #c6e377;
-            /* Fresh Mint Green (Action) */
-            --btn-hover: #c0bbfe;
-            /* Watermelon Pink (Reaction) */
-            --accent-blue: #118ab2;
-            /* Deep playful blue for accents */
-
-            --paper-file: #ffffff;
-
-            position: relative;
+        .hero-box {
+            background: #ffffff;
+            border: 2px solid #18181b;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
             display: flex;
-            flex-direction: column;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .hero-info h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .hero-info p {
+            font-size: 0.9rem;
+            color: #52525b;
+        }
+
+        .btn {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 320px;
-            height: 300px;
-            padding: 20px;
+            gap: 6px;
+            padding: 0.65rem 1.2rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: 2px solid #18181b;
+            border-radius: 8px;
             cursor: pointer;
-            margin-bottom: 2rem;
-
-            /* Lined Paper Background */
-            background:
-                linear-gradient(var(--zone-bg) 20px, transparent 20px) 0 0 / 100% 24px,
-                linear-gradient(var(--paper-line) 2px, transparent 2px) 0 20px / 100% 24px var(--zone-bg);
-
-            border: 3px dashed var(--ink-color);
-            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-            box-shadow: 8px 8px 0 rgba(30, 30, 36, 0.15);
-            /* Soft drop shadow on container */
-
-            transition:
-                transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-                box-shadow 0.4s ease;
-            filter: url(#doodle-jitter);
-        }
-
-        .hidden-file-input {
-            display: none;
-        }
-
-        /* --- FOLDER LAYERS --- */
-        .doodle-folder {
-            position: relative;
-            width: 140px;
-            height: 105px;
-            margin-bottom: 25px;
-            animation: doodleFloat 3.5s infinite ease-in-out;
-            z-index: 2;
-        }
-
-        .folder-back {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 85px;
-            background: var(--folder-back);
-            border: 3px solid var(--ink-color);
-            border-radius: 10px 255px 15px 225px / 255px 10px 225px 15px;
-            box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.15);
-            z-index: 1;
-        }
-
-        .folder-tab {
-            position: absolute;
-            top: -15px;
-            left: 10px;
-            width: 45px;
-            height: 20px;
-            background: var(--folder-back);
-            border: 3px solid var(--ink-color);
-            border-bottom: none;
-            border-radius: 10px 15px 0 0 / 255px 255px 0 0;
-        }
-
-        .folder-front {
-            position: absolute;
-            bottom: -2px;
-            left: -4px;
-            width: calc(100% + 8px);
-            height: 70px;
-            background: var(--folder-front);
-            border: 3px solid var(--ink-color);
-            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-            box-shadow: 4px 4px 0 rgba(30, 30, 36, 0.15);
-            z-index: 3;
-            transform-origin: bottom center;
-            transition:
-                transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-                background 0.3s ease;
-        }
-
-        .folder-smile {
-            position: absolute;
-            bottom: 15px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 30px;
-            height: 30px;
-        }
-
-        /* --- PAPERS --- */
-        .doodle-papers {
-            position: absolute;
-            bottom: 10px;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 2;
-        }
-
-        .paper {
-            position: absolute;
-            bottom: 10px;
-            width: 55px;
-            height: 70px;
-            background: var(--paper-file);
-            border: 2px solid var(--ink-color);
-            border-radius: 4px;
-            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-            padding: 8px;
-            box-shadow: 2px 2px 0 rgba(30, 30, 36, 0.1);
-        }
-
-        .file-1 {
-            left: 15px;
-            transform: rotate(-5deg) translateY(0);
-        }
-
-        .file-2 {
-            right: 15px;
-            transform: rotate(5deg) translateY(0);
-        }
-
-        .scribble-line {
-            height: 4px;
-            background: var(--ink-color);
-            margin-bottom: 6px;
-            border-radius: 2px;
-            width: 100%;
-            opacity: 0.8;
-        }
-
-        .scribble-line.short {
-            width: 60%;
-        }
-
-        .doodle-image-icon {
-            width: 100%;
-            height: 100%;
-            opacity: 0.8;
-        }
-
-        /* --- THE NEW PERFECT BUTTON --- */
-        .doodle-btn {
-            background: var(--btn-default);
-            border: 3px solid var(--ink-color);
-            padding: 12px 28px;
-            border-radius: 15px 255px 15px 225px / 255px 15px 225px 15px;
-            box-shadow: 4px 4px 0 var(--ink-color);
-            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-            z-index: 3;
-        }
-
-        .btn-text {
-            font-family: "Permanent Marker", cursive, sans-serif;
-            font-size: 19px;
-            color: var(--ink-color);
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            text-shadow: 2px 2px 0 #ffffff;
-            transition: all 0.3s ease;
-        }
-
-        /* --- DECORATIONS --- */
-        .doodle-decor {
-            position: absolute;
-            z-index: 5;
-            pointer-events: none;
-            opacity: 0;
-            transition:
-                transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-                opacity 0.3s ease;
-        }
-
-        .sparkle-1 {
-            width: 24px;
-            top: 30px;
-            right: 40px;
-            transform: scale(0) rotate(0deg);
-        }
-
-        .star-1 {
-            width: 30px;
-            top: 50px;
-            left: 30px;
-            transform: scale(0) rotate(0deg);
-        }
-
-        .doodle-paperclip {
-            position: absolute;
-            top: -15px;
-            left: 20px;
-            width: 40px;
-            height: 40px;
-            z-index: 10;
-            transform: rotate(-15deg);
-        }
-
-        /* --- HOVER ANIMATIONS --- */
-        @keyframes doodleFloat {
-
-            0%,
-            100% {
-                transform: translateY(0) rotate(0deg);
-            }
-
-            50% {
-                transform: translateY(-6px) rotate(2deg);
-            }
-        }
-
-        @keyframes paperWiggle {
-
-            0%,
-            100% {
-                transform: rotate(-15deg) translateY(-40px);
-            }
-
-            50% {
-                transform: rotate(-10deg) translateY(-45px);
-            }
-        }
-
-        @keyframes paperWiggle2 {
-
-            0%,
-            100% {
-                transform: rotate(18deg) translateY(-35px);
-            }
-
-            50% {
-                transform: rotate(22deg) translateY(-30px);
-            }
-        }
-
-        .doodle-upload-container:hover {
-            transform: translateY(-4px);
-            box-shadow: 10px 10px 0 var(--ink-color);
-            border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
-        }
-
-        .doodle-upload-container:hover .folder-front {
-            transform: scaleY(0.85) skewX(-5deg);
-            background: #ffe285;
-        }
-
-        .doodle-upload-container:hover .file-1 {
-            animation: paperWiggle 1.5s infinite ease-in-out;
-        }
-
-        .doodle-upload-container:hover .file-2 {
-            animation: paperWiggle2 1.5s infinite ease-in-out 0.2s;
-        }
-
-        /* THE BUTTON UPGRADE ON HOVER */
-        .doodle-upload-container:hover .doodle-btn {
-            background: var(--btn-hover);
-            transform: scale(1.08) rotate(-3deg) translateY(-4px);
-            /* Bigger, more playful pop */
-            box-shadow: 6px 6px 0 var(--ink-color);
-        }
-
-        .doodle-upload-container:hover .btn-text {
-            color: rgba(255, 255, 255, 0.85);
-            /* Text turns white */
-            text-shadow: 2px 2px 0 var(--ink-color);
-            /* Shadow turns dark */
-        }
-
-        .doodle-upload-container:hover .doodle-decor {
-            opacity: 1;
-        }
-
-        .doodle-upload-container:hover .sparkle-1 {
-            transform: scale(1.2) rotate(15deg);
-        }
-
-        .doodle-upload-container:hover .star-1 {
-            transform: scale(1.3) rotate(-20deg);
-        }
-
-        .doodle-upload-container:active {
-            transform: translate(6px, 6px);
-            box-shadow: 2px 2px 0 var(--ink-color);
-        }
-
-        .doodle-upload-container:active .doodle-btn {
-            transform: scale(0.95);
-            box-shadow: 2px 2px 0 var(--ink-color);
-        }
-
-        /* Notebook Section & Cards */
-        .doodle-section {
-            width: 100%;
-            max-width: 650px;
-        }
-
-        .doodle-search-box {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 1.5rem;
-            width: 100%;
-        }
-
-        .doodle-search-input {
-            flex: 1;
-            padding: 10px 16px;
-            font-family: "Patrick Hand", cursive, sans-serif;
-            font-size: 1.1rem;
-            border: 3px solid #1e1e24;
-            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            text-decoration: none;
+            color: #18181b;
             background: #ffffff;
-            outline: none;
-            box-shadow: 3px 3px 0 #1e1e24;
-        }
-
-        .doodle-small-btn {
-            padding: 8px 18px;
-            font-family: "Permanent Marker", cursive, sans-serif;
-            font-size: 1rem;
-            background: #c6e377;
-            border: 3px solid #1e1e24;
-            border-radius: 15px 255px 15px 225px / 255px 15px 225px 15px;
-            box-shadow: 3px 3px 0 #1e1e24;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            color: #1e1e24;
             user-select: none;
         }
 
-        .doodle-small-btn:hover {
-            background: #c0bbfe;
-            transform: translateY(-2px);
-            box-shadow: 4px 4px 0 #1e1e24;
+        .btn-primary {
+            background: #22c55e;
+            color: #052e16;
         }
 
-        .doodle-small-btn:active {
-            transform: translate(2px, 2px);
-            box-shadow: 1px 1px 0 #1e1e24;
+        .btn-primary:hover {
+            background: #16a34a;
+            color: #ffffff;
         }
 
-        .doodle-card {
+        .btn-accent {
+            background: #facc15;
+            color: #18181b;
+        }
+
+        .btn-accent:hover {
+            background: #eab308;
+        }
+
+        .btn-secondary:hover {
+            background: #f4f4f5;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.25rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.65rem 0.95rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            border: 2px solid #18181b;
+            border-radius: 8px;
             background: #ffffff;
-            border: 3px solid #1e1e24;
-            border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
-            padding: 16px;
-            margin-bottom: 1.2rem;
-            box-shadow: 6px 6px 0 rgba(30, 30, 36, 0.15);
-            position: relative;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            outline: none;
         }
 
-        .doodle-card:hover {
-            transform: translateY(-3px) rotate(-0.5deg);
-            box-shadow: 8px 8px 0 #1e1e24;
+        .search-input:focus {
+            border-color: #2563eb;
         }
 
-        .doodle-badge {
+        .file-card {
+            background: #ffffff;
+            border: 2px solid #18181b;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+            font-size: 0.85rem;
+            color: #52525b;
+        }
+
+        .badge {
             display: inline-block;
             padding: 2px 8px;
-            background: #ffd166;
-            border: 2px solid #1e1e24;
-            border-radius: 10px;
-            font-family: "Permanent Marker", cursive, sans-serif;
-            font-size: 0.8rem;
-            margin-bottom: 6px;
+            background: #fef08a;
+            border: 1.5px solid #18181b;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #18181b;
         }
 
-        /* Modal Overlay & Toast */
-        .doodle-modal-overlay {
+        .file-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            word-break: break-word;
+            color: #18181b;
+        }
+
+        .file-desc {
+            font-size: 0.92rem;
+            color: #52525b;
+            margin-bottom: 1rem;
+        }
+
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            border-top: 1px solid #e4e4e7;
+            padding-top: 0.9rem;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 0.45rem 0.85rem;
+            font-size: 0.85rem;
+        }
+
+        .banner {
+            background: #fef9c3;
+            border: 2px solid #18181b;
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.92rem;
+        }
+
+        .counter {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #52525b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1rem;
+            color: #71717a;
+            background: #ffffff;
+            border: 2px dashed #d4d4d8;
+            border-radius: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .modal-overlay {
             position: fixed;
             inset: 0;
             z-index: 1000;
-            background: rgba(30, 30, 36, 0.6);
-            backdrop-filter: blur(2px);
+            background: rgba(24, 24, 27, 0.65);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 1rem;
         }
 
-        .doodle-modal-overlay.hidden {
-            display: none !important;
-        }
-
-        .doodle-modal-box {
-            background: #fffdf9;
-            border: 4px solid #1e1e24;
-            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-            padding: 20px;
+        .modal-box {
+            background: #ffffff;
+            border: 2px solid #18181b;
+            border-radius: 12px;
+            padding: 1.5rem;
             width: 100%;
-            max-width: 350px;
-            box-shadow: 10px 10px 0 #1e1e24;
+            max-width: 340px;
             text-align: center;
-            position: relative;
         }
 
-        .doodle-toast {
+        .modal-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            word-break: break-word;
+        }
+
+        .modal-desc {
+            font-size: 0.88rem;
+            color: #52525b;
+            margin-bottom: 1rem;
+        }
+
+        .qr-wrap {
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+            border: 2px solid #18181b;
+            border-radius: 8px;
+            width: fit-content;
+            margin: 0 auto 1rem auto;
+            background: #ffffff;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
             position: fixed;
-            bottom: 25px;
-            right: 25px;
-            z-index: 1000;
-            background: #c6e377;
-            border: 3px solid #1e1e24;
-            border-radius: 15px 255px 15px 225px / 255px 15px 225px 15px;
-            padding: 10px 18px;
-            font-family: "Patrick Hand", cursive, sans-serif;
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: #1e1e24;
-            box-shadow: 4px 4px 0 #1e1e24;
-            transition: opacity 0.3s ease, transform 0.3s ease;
-        }
-
-        .doodle-toast.hidden-toast {
-            opacity: 0;
-            transform: translateY(20px);
-            pointer-events: none;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: #18181b;
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 0.65rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 500;
         }
     </style>
 </head>
 
 <body>
+    <div class="container">
+        <header class="header">
+            <h1 class="page-title">FastFetch File Hub</h1>
+            <p class="page-subtitle">Direct one-click download — fast &amp; lightweight</p>
+        </header>
 
-    <!-- SVG Filter Definition for Hand-Drawn Doodle Jitter Effect -->
-    <svg style="position: absolute; width: 0; height: 0; overflow: hidden;" version="1.1"
-        xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <filter id="doodle-jitter">
-                <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" result="noise" />
-                <feDisplacementMap in="SourceGraphic" in2="noise" scale="2" xChannelSelector="R" yChannelSelector="G" />
-            </filter>
-        </defs>
-    </svg>
-
-    <h1 class="doodle-page-title">✏️ FastFetch File Hub 📁</h1>
-
-    <!-- Doodle Folder Download-All Interactive Zone -->
-    <div id="download-all-zone" class="doodle-upload-container" onclick="downloadAllFiles()" title="Click to download all 4 files instantly!">
-    <div id="download-all-zone" class="doodle-upload-container" onclick="downloadAllFiles()" title="Click to download all 1 file instantly!">
-
-        <!-- Paperclip Decoration -->
-        <svg class="doodle-paperclip" viewBox="0 0 50 50">
-            <path d="M15 15 L35 15 C40 15 40 35 35 35 L15 35 C10 35 10 20 15 20 L30 20" fill="none" stroke="#1e1e24"
-                stroke-width="4" stroke-linecap="round" />
-        </svg>
-
-        <!-- Sparkles and Stars -->
-        <svg class="doodle-decor sparkle-1" viewBox="0 0 50 50">
-            <path d="M25 0 L30 20 L50 25 L30 30 L25 50 L20 30 L0 25 L20 20 Z" fill="#ffd166" stroke="#1e1e24"
-                stroke-width="3" />
-        </svg>
-        <svg class="doodle-decor star-1" viewBox="0 0 50 50">
-            <path d="M25 0 L32 15 L49 18 L37 30 L40 47 L25 39 L10 47 L13 30 L1 18 L18 15 Z" fill="#c0bbfe"
-                stroke="#1e1e24" stroke-width="3" />
-        </svg>
-
-        <!-- Folder Animation Layers -->
-        <div class="doodle-folder">
-            <div class="folder-tab"></div>
-            <div class="folder-back"></div>
-
-            <!-- Popping Papers -->
-            <div class="doodle-papers">
-                <div class="paper file-1">
-                    <div class="scribble-line"></div>
-                    <div class="scribble-line short"></div>
-                    <div class="scribble-line"></div>
-                </div>
-                <div class="paper file-2">
-                    <div class="scribble-line"></div>
-                    <div class="scribble-line"></div>
-                    <div class="scribble-line short"></div>
-                </div>
+        <section class="hero-box">
+            <div class="hero-info">
+                <h2>Ready to Download</h2>
+                <p id="hero-file-summary">1 file hosted in this repository</p>
             </div>
+            <button id="download-all-btn" class="btn btn-primary" type="button" onclick="downloadAllFiles()">
+                <span id="download-all-btn-text">Download All (1)</span>
+            </button>
+        </section>
 
-            <div class="folder-front">
-                <svg class="folder-smile" viewBox="0 0 40 40">
-                    <circle cx="12" cy="12" r="3" fill="#1e1e24" />
-                    <circle cx="28" cy="12" r="3" fill="#1e1e24" />
-                    <path d="M 10 20 Q 20 30 30 20" stroke="#1e1e24" stroke-width="3" fill="none"
-                        stroke-linecap="round" />
-                </svg>
-            </div>
-        </div>
-
-        <!-- Download All Button -->
-        <button class="doodle-btn" type="button" onclick="event.stopPropagation(); downloadAllFiles();">
-            <span id="download-all-btn-text" class="btn-text">DOWNLOAD ALL (4)</span>
-            <span id="download-all-btn-text" class="btn-text">DOWNLOAD ALL (1)</span>
-        </button>
-    </div>
-
-    <!-- Notebook File List Section -->
-    <div class="doodle-section">
-
-        <!-- Search Bar -->
-        <div class="doodle-search-box">
-            <input id="search-input" type="text" class="doodle-search-input" placeholder="Search documents by name..."
+        <div class="search-bar">
+            <input id="search-input" type="text" class="search-input" placeholder="Search files by name..."
                 oninput="filterFiles(this.value)" />
-            <button class="doodle-small-btn" onclick="openShareHubQr()">📱 BEAM HUB</button>
+            <button class="btn btn-secondary" type="button" onclick="openShareHubQr()">QR Hub</button>
         </div>
 
-        <!-- Auto-download trigger banner -->
-        <div id="autodownload-banner" class="doodle-card hidden" style="background: #fff3b0;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span id="autodownload-msg" style="font-size: 1.1rem;">⚡ Auto-triggering download for file...</span>
-                <button onclick="dismissAutoBanner()" class="doodle-small-btn"
-                    style="padding: 4px 10px;">Dismiss</button>
-            </div>
+        <div id="autodownload-banner" class="banner hidden">
+            <span id="autodownload-msg">Starting download...</span>
+            <button type="button" onclick="dismissAutoBanner()" class="btn btn-secondary btn-sm">Dismiss</button>
         </div>
 
-        <!-- File Grid -->
-        <div id="file-grid">
-            <!-- Injected dynamically from CONFIG_FILES -->
+        <div id="file-grid"></div>
+
+        <div id="empty-state" class="empty-state hidden">
+            No matching documents found.
         </div>
 
-        <!-- Empty State -->
-        <div id="empty-state" class="hidden"
-            style="text-align: center; padding: 2rem; font-size: 1.2rem; color: #808080;">
-            ✏️ No matching documents found.
-        </div>
-
-        <!-- Counter Label -->
-        <div style="text-align: center; margin-top: 1rem; font-size: 1.1rem; color: #1e1e24;">
-            <span id="file-counter-label">Configured Documents (4)</span> — Hosted in this folder
-            <span id="file-counter-label">Configured Documents (1)</span> — Hosted in this folder
+        <div class="counter">
+            <span id="file-counter-label">Configured Documents (1)</span>
         </div>
     </div>
 
-    <!-- QR Code Modal (styled as Doodle notebook note) -->
-    <div id="qr-modal" class="doodle-modal-overlay hidden">
-        <div class="doodle-modal-box">
-            <h3 id="modal-qr-title"
-                style="font-family: 'Permanent Marker', cursive; font-size: 1.4rem; margin-bottom: 8px;">Scan to
-                Download</h3>
-            <p id="modal-qr-desc" style="font-size: 1rem; margin-bottom: 12px; color: #3d405b;">
-                Point another phone camera at this code to download directly.
+    <!-- QR Code Modal -->
+    <div id="qr-modal" class="modal-overlay hidden" onclick="if(event.target === this) closeQrModal()">
+        <div class="modal-box">
+            <h3 id="modal-qr-title" class="modal-title">Scan to Download</h3>
+            <p id="modal-qr-desc" class="modal-desc">
+                Scan with another device to download directly.
             </p>
 
-            <div
-                style="display: flex; justify-content: center; background: #ffffff; padding: 10px; border: 3px solid #1e1e24; border-radius: 12px; width: fit-content; margin: 0 auto 15px auto;">
+            <div class="qr-wrap">
                 <div id="modal-qrcode"></div>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-                <button id="modal-copy-link-btn" onclick="copyModalLink()" class="doodle-small-btn"
-                    style="width: 100%;">
-                    📋 <span id="modal-copy-text">Copy Transfer Link</span>
+            <div class="modal-actions">
+                <button id="modal-copy-link-btn" type="button" onclick="copyModalLink()" class="btn btn-secondary">
+                    <span id="modal-copy-text">Copy Transfer Link</span>
                 </button>
-                <button onclick="closeQrModal()" class="doodle-small-btn" style="width: 100%; background: #ffd166;">
+                <button type="button" onclick="closeQrModal()" class="btn btn-accent">
                     Close
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Download All Progress Modal (with GIF) -->
-    <div id="download-all-modal" class="doodle-modal-overlay hidden">
-        <div class="doodle-modal-box">
-            <h3 style="font-family: 'Permanent Marker', cursive; font-size: 1.4rem; margin-bottom: 10px;">
-                ⏳ Downloading All Files...
-            </h3>
-            <img src="https://media1.tenor.com/m/e3kHgEonfFoAAAAC/fat-person-fat-boy.gif"
-                alt="Downloading all files..."
-                style="width: 100%; max-width: 240px; border: 3px solid #1e1e24; border-radius: 12px; margin: 0 auto 12px auto; display: block; background: #fff;">
-            <p id="download-all-status" style="font-size: 1.05rem; color: #3d405b; word-break: break-word;">
-                Starting downloads...
-            </p>
-        </div>
-    </div>
-
-    <!-- Toast Notification Pop-up -->
-    <div id="toast" class="doodle-toast hidden-toast">
-        <span>💡</span>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
         <span id="toast-text">Notification</span>
     </div>
 
     <script>
         /**
          * =========================================================================
-         *  CONFIG_FILES - ALL FILES IN THIS FOLDER
+         *  CONFIG_FILES - ALL FILES IN THIS REPOSITORY
          * =========================================================================
          */
         const CONFIG_FILES = [
             {
                 id: "doc-1",
-                name: "C Programming Practical Exam All Codes (Turbo C).pdf",
-                description: "C Programming practical exam all codes for Turbo C.",
-                size: "334 KB",
-                name: "DSA_Lab_Practical_Complete_Question_Bank.pdf",
-                description: "DSA Lab Practical Exam C Programming Revision Guide — Complete Question Bank + Solved C Programs (Array, Stack, Polynomial, Infix to Postfix, Linked List, Circular Queue, BST).",
-                size: "361 KB",
+                name: "DSA Lab Practical Complete Question Bank (Code + Output) (1).pdf",
+                description: "DSA Lab Practical Complete Question Bank with Code & Output.",
+                size: "675 KB",
                 badge: "PDF",
-                url: "./C Programming Practical Exam All Codes (Turbo C).pdf"
-            },
-            {
-                id: "doc-2",
-                name: "C_Programming_Practical_Index.docx",
-                description: "C Programming practical index document (Word format).",
-                size: "30 KB",
-                badge: "DOCX",
-                url: "./C_Programming_Practical_Index.docx"
-            },
-            {
-                id: "doc-3",
-                name: "C_Programming_Practical_Index.pdf",
-                description: "C Programming practical index document (PDF format).",
-                size: "1.19 MB",
-                badge: "PDF",
-                url: "./C_Programming_Practical_Index.pdf"
-            },
-            {
-                id: "doc-4",
-                name: "Data_Structures_Turbo_C_Practical_Handbook.docx",
-                description: "Data Structures Turbo C practical handbook.",
-                size: "50 KB",
-                badge: "DOCX",
-                url: "./Data_Structures_Turbo_C_Practical_Handbook.docx"
-                url: "./DSA_Lab_Practical_Complete_Question_Bank.pdf"
+                url: "./DSA Lab Practical Complete Question Bank (Code + Output) (1).pdf"
             }
         ];
 
         let currentModalLink = "";
+        let toastTimer = null;
 
-        // Convert standard GitHub blob links to direct downloadable raw links, or encode local relative paths
         function normalizeGithubRawUrl(url) {
             if (!url) return "";
             const trimmed = url.trim();
@@ -705,7 +396,6 @@
                 const parsed = new URL(trimmed);
                 if (parsed.hostname === "github.com") {
                     const parts = parsed.pathname.split("/").filter(Boolean);
-                    // Format: github.com/:owner/:repo/blob/:branch/...
                     if (parts.length >= 4 && parts[2] === "blob") {
                         const owner = parts[0];
                         const repo = parts[1];
@@ -728,37 +418,46 @@
             return url.toString();
         }
 
-        // Show lightweight toast notification
         function showToast(msg) {
             const toast = document.getElementById("toast");
             document.getElementById("toast-text").innerText = msg;
-            toast.classList.remove("hidden-toast");
-            setTimeout(() => {
-                toast.classList.add("hidden-toast");
-            }, 2600);
+            toast.classList.remove("hidden");
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 2200);
         }
 
-        // Clipboard copy with iframe safety
         function copyText(str, msg = "Link copied!") {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(str).then(() => {
+                    showToast(msg);
+                }).catch(() => fallbackCopy(str, msg));
+            } else {
+                fallbackCopy(str, msg);
+            }
+        }
+
+        function fallbackCopy(str, msg) {
             try {
                 const el = document.createElement("textarea");
                 el.value = str;
+                el.style.position = "fixed";
+                el.style.opacity = "0";
                 document.body.appendChild(el);
                 el.select();
                 document.execCommand("copy");
                 document.body.removeChild(el);
                 showToast(msg);
             } catch (err) {
-                showToast("Error copying link");
+                showToast("Unable to copy link");
             }
         }
 
-        // Trigger single file download
         function triggerDownload(url, filename) {
             const directUrl = normalizeGithubRawUrl(url);
             const isRemote = /^https?:/i.test(directUrl) && !directUrl.startsWith(window.location.origin);
 
-            // Primary download trigger via Anchor element
             const a = document.createElement("a");
             a.href = directUrl;
             a.download = filename || "download";
@@ -768,48 +467,36 @@
             }
             document.body.appendChild(a);
             a.click();
-            setTimeout(() => document.body.removeChild(a), 150);
+            document.body.removeChild(a);
         }
 
         function downloadById(fileId) {
             const file = CONFIG_FILES.find(f => f.id === fileId);
             if (!file) return;
-            showToast(`⬇️ Downloading ${file.name}...`);
+            showToast(`Downloading ${file.name}...`);
             triggerDownload(file.url, file.name);
         }
 
-        let isDownloadingAll = false;
-
-        // Download ALL configured files sequentially in one click
-        function downloadAllFiles() {
-            if (!CONFIG_FILES || CONFIG_FILES.length === 0 || isDownloadingAll) return;
-
-            isDownloadingAll = true;
-            const modal = document.getElementById("download-all-modal");
-            const statusEl = document.getElementById("download-all-status");
-            const total = CONFIG_FILES.length;
-            const stepDelayMs = 500;
-
-            if (modal) modal.classList.remove("hidden");
-            showToast(`⚡ Downloading ALL ${total} files...`);
-
-            CONFIG_FILES.forEach((f, idx) => {
-                setTimeout(() => {
-                    if (statusEl) {
-                        statusEl.innerText = `Downloading ${idx + 1} of ${total}: ${f.name}`;
-                    }
-                    triggerDownload(f.url, f.name);
-                }, idx * stepDelayMs); // 500ms spacing ensures browser triggers all downloads
-            });
-
-            setTimeout(() => {
-                if (modal) modal.classList.add("hidden");
-                isDownloadingAll = false;
-                showToast(`✅ All ${total} files downloaded!`);
-            }, (total - 1) * stepDelayMs + 800);
+        function copyFileLink(fileId) {
+            const file = CONFIG_FILES.find(f => f.id === fileId);
+            if (!file) return;
+            copyText(buildBeamUrl(file.id), "Transfer link copied!");
         }
 
-        // Render file cards in doodle notebook style
+        function downloadAllFiles() {
+            if (!CONFIG_FILES || CONFIG_FILES.length === 0) return;
+            CONFIG_FILES.forEach((f, idx) => {
+                if (idx === 0) {
+                    triggerDownload(f.url, f.name);
+                } else {
+                    setTimeout(() => triggerDownload(f.url, f.name), idx * 150);
+                }
+            });
+            showToast(CONFIG_FILES.length === 1
+                ? `Downloading ${CONFIG_FILES[0].name}...`
+                : `Downloading ${CONFIG_FILES.length} files...`);
+        }
+
         function renderFileList(list = CONFIG_FILES) {
             const container = document.getElementById("file-grid");
             const empty = document.getElementById("empty-state");
@@ -823,44 +510,35 @@
 
             empty.classList.add("hidden");
 
-            container.innerHTML = list.map(item => {
-                const crossDeviceUrl = buildBeamUrl(item.id);
+            container.innerHTML = list.map(item => `
+                <div class="file-card">
+                    <div class="card-meta">
+                        <div>
+                            <span class="badge">${escapeHtml(item.badge || "FILE")}</span>
+                            <span style="margin-left: 6px;">${escapeHtml(item.size || "")}</span>
+                        </div>
+                        <span>ID: ${escapeHtml(item.id)}</span>
+                    </div>
 
-                return `
-          <div class="doodle-card">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
-              <div>
-                <span class="doodle-badge">${escapeHtml(item.badge || 'FILE')}</span>
-                <span style="font-size: 1rem; color: #666; margin-left: 6px;">${escapeHtml(item.size || '')}</span>
-              </div>
-              <div style="font-size: 0.9rem; color: #808080;">ID: ${escapeHtml(item.id)}</div>
-            </div>
+                    <h3 class="file-title">${escapeHtml(item.name)}</h3>
+                    <p class="file-desc">${escapeHtml(item.description || "Hosted in this folder")}</p>
 
-            <h3 style="font-family: 'Permanent Marker', cursive; font-size: 1.3rem; margin-bottom: 6px; word-break: break-word;">
-              📄 ${escapeHtml(item.name)}
-            </h3>
+                    <div class="card-actions">
+                        <div class="action-group">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="openFileQr('${escapeHtml(item.id)}')">
+                                QR Code
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="copyFileLink('${escapeHtml(item.id)}')">
+                                Copy Link
+                            </button>
+                        </div>
 
-            <p style="font-size: 1.05rem; color: #444; margin-bottom: 12px;">
-              ${escapeHtml(item.description || 'Hosted in this folder')}
-            </p>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px dashed #1e1e24; padding-top: 10px;">
-              <div style="display: flex; gap: 6px;">
-                <button class="doodle-small-btn" onclick="openFileQr('${item.id}')" title="Scan QR to Download on Mobile">
-                  📱 Beam
-                </button>
-                <button class="doodle-small-btn" onclick="copyText('${escapeHtml(crossDeviceUrl)}', 'Transfer link copied!')" title="Copy Download Link">
-                  📋 Link
-                </button>
-              </div>
-
-              <button class="doodle-small-btn" onclick="downloadById('${item.id}')" style="background: #ffd166;">
-                💾 Download
-              </button>
-            </div>
-          </div>
-        `;
-            }).join("");
+                        <button type="button" class="btn btn-accent btn-sm" onclick="downloadById('${escapeHtml(item.id)}')">
+                            Download
+                        </button>
+                    </div>
+                </div>
+            `).join("");
 
             document.getElementById("file-counter-label").innerText = `Configured Documents (${list.length})`;
         }
@@ -879,45 +557,38 @@
             renderFileList(filtered);
         }
 
+        function renderQr(container, text) {
+            container.innerHTML = "";
+            if (typeof QRCode === "undefined") {
+                container.innerText = "QR library unavailable offline.";
+                return;
+            }
+            new QRCode(container, {
+                text,
+                width: 170,
+                height: 170,
+                colorDark: "#18181b",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+
         function openFileQr(fileId) {
             const file = CONFIG_FILES.find(f => f.id === fileId);
             if (!file) return;
 
             currentModalLink = buildBeamUrl(file.id);
-
             document.getElementById("modal-qr-title").innerText = file.name;
-            document.getElementById("modal-qr-desc").innerText = "Scan on your phone or other device. It will automatically download this file.";
-
-            const container = document.getElementById("modal-qrcode");
-            container.innerHTML = "";
-            new QRCode(container, {
-                text: currentModalLink,
-                width: 170,
-                height: 170,
-                colorDark: "#1e1e24",
-                colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.M
-            });
-
+            document.getElementById("modal-qr-desc").innerText = "Scan on another device to download this file immediately.";
+            renderQr(document.getElementById("modal-qrcode"), currentModalLink);
             document.getElementById("qr-modal").classList.remove("hidden");
         }
 
         function openShareHubQr() {
             currentModalLink = window.location.href;
             document.getElementById("modal-qr-title").innerText = "Open FastFetch Hub";
-            document.getElementById("modal-qr-desc").innerText = "Scan to open the complete file list on another phone, tablet or laptop.";
-
-            const container = document.getElementById("modal-qrcode");
-            container.innerHTML = "";
-            new QRCode(container, {
-                text: currentModalLink,
-                width: 170,
-                height: 170,
-                colorDark: "#1e1e24",
-                colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.M
-            });
-
+            document.getElementById("modal-qr-desc").innerText = "Scan to open this download page on another device.";
+            renderQr(document.getElementById("modal-qrcode"), currentModalLink);
             document.getElementById("qr-modal").classList.remove("hidden");
         }
 
@@ -926,12 +597,13 @@
         }
 
         function copyModalLink() {
-            if (currentModalLink) {
-                copyText(currentModalLink, "Link copied!");
-                const label = document.getElementById("modal-copy-text");
-                label.innerText = "Copied!";
-                setTimeout(() => label.innerText = "Copy Transfer Link", 2000);
-            }
+            if (!currentModalLink) return;
+            copyText(currentModalLink, "Link copied!");
+            const label = document.getElementById("modal-copy-text");
+            label.innerText = "Copied!";
+            setTimeout(() => {
+                label.innerText = "Copy Transfer Link";
+            }, 1800);
         }
 
         function dismissAutoBanner() {
@@ -948,13 +620,11 @@
                 .replace(/'/g, "&#039;");
         }
 
-        // Check if the page was opened on another phone/device via QR code with ?download=ID
         window.addEventListener("DOMContentLoaded", () => {
             const totalCount = CONFIG_FILES.length;
-            const btnText = document.getElementById("download-all-btn-text");
-            if (btnText) btnText.innerText = `DOWNLOAD ALL (${totalCount})`;
-            const zone = document.getElementById("download-all-zone");
-            if (zone) zone.title = `Click to download all ${totalCount} files instantly!`;
+            document.getElementById("download-all-btn-text").innerText = `Download All (${totalCount})`;
+            document.getElementById("hero-file-summary").innerText =
+                totalCount === 1 ? "1 file hosted in this repository" : `${totalCount} files hosted in this repository`;
 
             renderFileList(CONFIG_FILES);
 
@@ -966,13 +636,9 @@
                 if (target) {
                     const banner = document.getElementById("autodownload-banner");
                     const msg = document.getElementById("autodownload-msg");
-                    msg.innerText = `Auto-downloading "${target.name}" to this system...`;
+                    msg.innerText = `Downloading "${target.name}"...`;
                     banner.classList.remove("hidden");
-
-                    // Trigger download immediately
-                    setTimeout(() => {
-                        triggerDownload(target.url, target.name);
-                    }, 600);
+                    triggerDownload(target.url, target.name);
                 }
             }
         });
